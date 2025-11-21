@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Viabilidade - RedattoLAB</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            margin-bottom: 1.5rem;
+        }
+
+        .logo img {
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #daa520;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: #94a3b8;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #22d3ee;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Form */
+        .form-card {
+            background: rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid #475569;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #22d3ee;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: #f1f5f9;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #daa520;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .btn-calcular {
+            width: 100%;
+            background: linear-gradient(135deg, #daa520, #b8860b);
+            color: #000;
+            font-weight: bold;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-calcular:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(218, 165, 32, 0.3);
+        }
+
+        .btn-calcular:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .veredicto-card {
+            background: rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(10px);
+            border: 2px solid;
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .veredicto-card.viavel {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .veredicto-card.ressalvas {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .veredicto-card.nao-recomendado {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .veredicto-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .veredicto-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid #475569;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: border-color 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: #daa520;
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-icon {
+            background: rgba(218, 165, 32, 0.2);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            color: #daa520;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #daa520;
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .budget-card {
+            background: rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid #475569;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .budget-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .budget-item {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .budget-item.destaque {
+            border-color: #daa520;
+        }
+
+        .budget-item-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+
+        .budget-item-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #22d3ee;
+        }
+
+        .budget-item.destaque .budget-item-value {
+            color: #daa520;
+        }
+
+        .risk-card {
+            background: rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .risk-card.baixo {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .risk-card.medio {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .risk-card.alto {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .risk-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .risk-list li {
+            padding: 0.5rem 0;
+            font-size: 0.875rem;
+        }
+
+        .recommendations-card {
+            background: linear-gradient(135deg, rgba(51, 65, 85, 0.5), rgba(15, 23, 42, 0.5));
+            backdrop-filter: blur(10px);
+            border: 1px solid #475569;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .rec-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #daa520;
+            margin-bottom: 1rem;
+        }
+
+        .rec-list {
+            list-style: none;
+        }
+
+        .rec-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+
+        .whatsapp-cta {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid rgba(16, 185, 129, 0.5);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .whatsapp-cta p {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #10b981;
+            color: white;
+            font-weight: bold;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-whatsapp:hover {
+            background: #059669;
+            transform: scale(1.05);
+        }
+
+        .disclaimer {
+            background: rgba(51, 65, 85, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .disclaimer p {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.75rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <img src="https://i.ibb.co/jPWZ01JV/Redatto-LAB-400-x-150-px.png" alt="RedattoLAB">
+            </div>
+            <div class="title-section">
+                <i class="fas fa-calculator" style="font-size: 2.5rem; color: #daa520;"></i>
+                <h1 class="title">Calculadora de Viabilidade</h1>
+            </div>
+            <p class="subtitle">Expansão para Mercado Hispano</p>
+            <div class="badge">
+                <div class="pulse"></div>
+                <span style="color: #22d3ee; font-weight: 600; font-size: 0.875rem;">Ferramenta Gratuita RedattoLAB</span>
+            </div>
+        </div>
+
+        <!-- Formulário -->
+        <div class="form-card">
+            <form id="calculadoraForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-dollar-sign"></i>
+                            Faturamento mensal atual (BR)
+                        </label>
+                        <input type="number" id="faturamento" placeholder="Ex: 150000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-bullseye"></i>
+                            Ticket médio do produto/serviço
+                        </label>
+                        <input type="number" id="ticket" placeholder="Ex: 5000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-chart-line"></i>
+                            Margem de contribuição (%)
+                        </label>
+                        <input type="number" id="margem" placeholder="Ex: 70" required>
+                        <p class="form-hint">Quanto sobra após custos diretos</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-wallet"></i>
+                            Capital disponível para investir
+                        </label>
+                        <input type="number" id="capital" placeholder="Ex: 80000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-briefcase"></i>
+                            Modelo de negócio
+                        </label>
+                        <select id="modelo" required>
+                            <option value="">Selecione...</option>
+                            <option value="advocacia">Advocacia de Imigração</option>
+                            <option value="clinica">Clínica de Estética/Cirurgia Plástica</option>
+                            <option value="infoprodutos">Infoprodutos/Educação</option>
+                            <option value="imoveis">Mercado Imobiliário</option>
+                            <option value="fintech">Fintech/Serviços Financeiros</option>
+                            <option value="consultoria">Consultoria Empresarial</option>
+                            <option value="tecnologia">Tecnologia/SaaS</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-globe"></i>
+                            País-alvo prioritário
+                        </label>
+                        <select id="pais" required>
+                            <option value="">Selecione...</option>
+                            <option value="Argentina">Argentina</option>
+                            <option value="México">México</option>
+                            <option value="Espanha">Espanha</option>
+                            <option value="Chile">Chile</option>
+                            <option value="Colômbia">Colômbia</option>
+                            <option value="Peru">Peru</option>
+                            <option value="Uruguai">Uruguai</option>
+                            <option value="Paraguai">Paraguai</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-calcular">
+                    <i class="fas fa-calculator"></i>
+                    Calcular Viabilidade
+                </button>
+            </form>
+        </div>
+
+        <!-- Resultados -->
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        const paises = {
+            'Argentina': { multiplicador: 1.2, cac: 180 },
+            'México': { multiplicador: 1.4, cac: 220 },
+            'Espanha': { multiplicador: 1.6, cac: 280 },
+            'Chile': { multiplicador: 1.3, cac: 200 },
+            'Colômbia': { multiplicador: 1.1, cac: 160 },
+            'Peru': { multiplicador: 1.0, cac: 150 },
+            'Uruguai': { multiplicador: 1.2, cac: 190 },
+            'Paraguai': { multiplicador: 0.9, cac: 140 }
+        };
+
+        function formatMoney(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 0
+            }).format(value);
+        }
+
+        document.getElementById('calculadoraForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const faturamento = parseFloat(document.getElementById('faturamento').value);
+            const ticket = parseFloat(document.getElementById('ticket').value);
+            const margem = parseFloat(document.getElementById('margem').value);
+            const capital = parseFloat(document.getElementById('capital').value);
+            const paisNome = document.getElementById('pais').value;
+            const pais = paises[paisNome];
+
+            // Cálculos
+            const cacIdeal = ticket * 0.33;
+            const cacEstimado = pais.cac * pais.multiplicador;
+
+            const setupInicial = 8000;
+            const custoOperacional = 4500;
+            const budgetMarketingMinimo = cacEstimado * 10;
+
+            const investimentoMinimo = setupInicial + (custoOperacional * 6) + (budgetMarketingMinimo * 3);
+
+            const lucroCliente = ticket * (margem / 100);
+            const custoAquisicao = cacEstimado;
+            const lucroLiquido = lucroCliente - custoAquisicao;
+
+            const clientesBreakeven = Math.ceil(investimentoMinimo / lucroLiquido);
+            const mesesBreakeven = Math.ceil(clientesBreakeven / 3);
+
+            const budgetMarketing = {
+                minimo: budgetMarketingMinimo,
+                ideal: cacEstimado * 20,
+                agressivo: cacEstimado * 40
+            };
+
+            // Análise de risco
+            let pontuacaoRisco = 0;
+            let alertas = [];
+
+            if (cacEstimado > cacIdeal) {
+                pontuacaoRisco += 2;
+                alertas.push('⚠️ CAC estimado acima do ideal para seu ticket médio');
+            }
+            if (capital < investimentoMinimo) {
+                pontuacaoRisco += 3;
+                alertas.push('⚠️ Capital disponível abaixo do investimento mínimo recomendado');
+            }
+            if (margem < 60) {
+                pontuacaoRisco += 2;
+                alertas.push('⚠️ Margem de contribuição poderia ser maior para absorver custos de expansão');
+            }
+            if (ticket < 2000) {
+                pontuacaoRisco += 2;
+                alertas.push('⚠️ Ticket médio baixo pode dificultar retorno do investimento');
+            }
+            if (mesesBreakeven > 12) {
+                pontuacaoRisco += 1;
+                alertas.push('⚠️ Break-even projetado acima de 12 meses');
+            }
+
+            let nivelRisco = 'baixo';
+            if (pontuacaoRisco >= 7) nivelRisco = 'alto';
+            else if (pontuacaoRisco >= 4) nivelRisco = 'medio';
+
+            if (alertas.length === 0) {
+                alertas.push('✅ Todos os indicadores estão favoráveis para expansão');
+            }
+
+            // Veredicto
+            let veredicto, mensagem, classeVeredicto, iconVeredicto;
+
+            if (pontuacaoRisco >= 7) {
+                veredicto = 'NÃO RECOMENDADO';
+                mensagem = 'Seu negócio ainda não está pronto para expansão hispana. Recomendamos fortalecer operação nacional primeiro.';
+                classeVeredicto = 'nao-recomendado';
+                iconVeredicto = '⚠️';
+            } else if (pontuacaoRisco >= 4) {
+                veredicto = 'VIÁVEL COM RESSALVAS';
+                mensagem = 'Expansão possível, mas requer planejamento cuidadoso e capital de giro adequado.';
+                classeVeredicto = 'ressalvas';
+                iconVeredicto = '⚡';
+            } else {
+                veredicto = 'VIÁVEL';
+                mensagem = 'Seu negócio está bem posicionado para expansão hispana com boas chances de sucesso!';
+                classeVeredicto = 'viavel';
+                iconVeredicto = '✅';
+            }
+
+            // Renderizar resultados
+            const resultsHTML = `
+                <div class="veredicto-card ${classeVeredicto}">
+                    <div class="veredicto-icon">${iconVeredicto}</div>
+                    <h2 class="veredicto-title">${veredicto}</h2>
+                    <p style="font-size: 1.125rem; color: #cbd5e1;">${mensagem}</p>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <h3 style="color: #cbd5e1; font-weight: 600;">Investimento Mínimo</h3>
+                        </div>
+                        <div class="metric-value">${formatMoney(investimentoMinimo)}</div>
+                        <div class="metric-label">Setup + 6 meses de operação</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <h3 style="color: #cbd5e1; font-weight: 600;">CAC Estimado</h3>
+                        </div>
+                        <div class="metric-value" style="color: #22d3ee;">${formatMoney(cacEstimado)}</div>
+                        <div class="metric-label">
+                            Ideal: até ${formatMoney(cacIdeal)}
+                            ${cacEstimado > cacIdeal ? '<span style="color: #f59e0b;"> ⚠️ Acima do ideal</span>' : ''}
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <div class="metric-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h3 style="color: #cbd5e1; font-weight: 600;">Break-even</h3>
+                        </div>
+                        <div class="metric-value" style="color: #10b981;">${mesesBreakeven} meses</div>
+                        <div class="metric-label">${clientesBreakeven} clientes necessários</div>
+                    </div>
+                </div>
+
+                <div class="budget-card">
+                    <h3 class="budget-title">
+                        <i class="fas fa-chart-bar" style="color: #daa520;"></i>
+                        Budget Marketing Recomendado para ${paisNome}
+                    </h3>
+                    <div class="budget-grid">
+                        <div class="budget-item">
+                            <div class="budget-item-label">Mínimo (Teste)</div>
+                            <div class="budget-item-value">${formatMoney(budgetMarketing.minimo)}</div>
+                        </div>
+                        <div class="budget-item destaque">
+                            <div class="budget-item-label">Ideal (Crescimento)</div>
+                            <div class="budget-item-value">${formatMoney(budgetMarketing.ideal)}</div>
+                        </div>
+                        <div class="budget-item">
+                            <div class="budget-item-label">Agressivo (Escala)</div>
+                            <div class="budget-item-value" style="color: #10b981;">${formatMoney(budgetMarketing.agressivo)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="risk-card ${nivelRisco}">
+                    <h3 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Análise de Risco: ${nivelRisco.toUpperCase()}
+                    </h3>
+                    <ul class="risk-list">
+                        ${alertas.map(alerta => `<li>${alerta}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="recommendations-card">
+                    <h3 class="rec-title">💡 Próximos Passos</h3>
+                    <ul class="rec-list">
+                        <li>
+                            <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.25rem; flex-shrink: 0;"></i>
+                            <span><strong>Valide sua estratégia:</strong> Estes são cálculos baseados em médias de mercado. Cada negócio tem particularidades.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.25rem; flex-shrink: 0;"></i>
+                            <span><strong>Diagnóstico personalizado:</strong> Agende uma análise gratuita para entender as nuances do seu caso específico.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.25rem; flex-shrink: 0;"></i>
+                            <span><strong>Planejamento cultural:</strong> Expansão hispana requer mais que tradução - precisa de adaptação cultural profunda.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.25rem; flex-shrink: 0;"></i>
+                            <span><strong>Capital de giro:</strong> Mantenha reserva para absorver os primeiros meses de operação.</span>
+                        </li>
+                    </ul>
+
+                    <div class="whatsapp-cta">
+                        <p>Ficou com dúvidas sobre seu resultado?</p>
+                        <a href="https://wa.me/5548999867086?text=Olá!%20Usei%20a%20Calculadora%20de%20Viabilidade%20e%20gostaria%20de%20conversar%20sobre%20meu%20resultado." 
+                           target="_blank" 
+                           class="btn-whatsapp">
+                            <i class="fab fa-whatsapp" style="font-size: 1.5rem;"></i>
+                            Falar com especialista no WhatsApp
+                        </a>
+                    </div>
+                </div>
+
+                <div class="disclaimer">
+                    <p>
+                        ⚠️ <strong>Importante:</strong> Esta calculadora fornece estimativas baseadas em médias de mercado e dados históricos. 
+                        Os resultados reais podem variar conforme especificidades do seu negócio, execução da estratégia e condições de mercado. 
+                        Consulte um especialista para análise detalhada.
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('results').innerHTML = resultsHTML;
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
